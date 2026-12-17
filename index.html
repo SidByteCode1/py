@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Little Message</title>
+    <style>
+        body {
+            background: black;
+            color: white;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+            box-sizing: border-box;
+        }
+        #message {
+            font-size: 22px;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 0.8s;
+        }
+        #message.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="message"></div>
+
+    <script>
+        async function start() {
+            const screen = document.getElementById("message");
+
+            const response = await fetch("/messages");
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            let buffer = "";
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, {stream: true});
+                const lines = buffer.split("\n");
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    if (!line.trim()) continue;
+
+                    screen.classList.remove("show");
+                    await new Promise(r => setTimeout(r, 800));
+
+                    screen.textContent = line;
+                    screen.classList.add("show");
+                }
+            }
+        }
+
+        start();
+    </script>
+</body>
+</html>
